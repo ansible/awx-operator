@@ -225,12 +225,12 @@
 
 - name: Create App credentials Secret
   k8s:
-    apply: yes
+    apply: true
     server_side_apply:
       field_manager: "{{ deployment_type }}-operator"
       force_conflicts: true
     definition: "{{ lookup('template', 'secrets/app_credentials.yaml.j2') }}"
-    wait: yes
+    wait: true
   no_log: "{{ no_log }}"
 
 - name: Set default awx app image
