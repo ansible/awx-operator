@@ -6,6 +6,8 @@ api_version: '{{ deployment_type }}.ansible.com/v1beta1'
 
 database_name: "{{ deployment_type }}"
 database_username: "{{ deployment_type }}"
+database_engine: postgresql
+mssql_odbc_driver_image: ''
 
 task_privileged: false
 service_type: ClusterIP

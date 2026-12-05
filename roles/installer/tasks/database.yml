@@ -1,12 +1,22 @@
 ---
 - name: Get database configuration
   include_tasks: database_configuration.yml
+  when: database_engine == 'postgresql'
+
+- name: Get Microsoft SQL Server configuration
+  include_tasks: mssql_configuration.yml
+  when: database_engine == 'mssql'
+
+- name: Reject unsupported database engines
+  ansible.builtin.assert:
+    that: database_engine in ['postgresql', 'mssql']
+    fail_msg: Unsupported database engine
 
 - name: Create postgresql.conf ConfigMap
   k8s:
     apply: true
     definition: "{{ lookup('template', 'configmaps/postgres_extra_settings.yaml.j2') }}"
-  when: postgres_extra_settings | length
+  when: database_engine == 'postgresql' and postgres_extra_settings | length
 
 # It is possible that N-2 postgres pods may still be present in the namespace from previous upgrades.
 # So we have to take that into account and preferentially set the most recent one.
@@ -39,7 +49,7 @@
       set_fact:
         old_postgres_pod: "{{ sorted_old_postgres_pods | first }}"
       when: filtered_old_postgres_pods | length
-  when: _running_pods.resources | length
+  when: database_engine == 'postgresql' and _running_pods.resources | length
 
 - name: Look up details for this deployment
   k8s_info:
@@ -184,6 +194,7 @@
 - name: Migrate data from old Openshift instance
   import_tasks: migrate_data.yml
   when:
+    - database_engine == 'postgresql'
     - old_pg_config['resources'] is defined
     - old_pg_config['resources'] | length
     - this_awx['resources'][0]['status']['migratedFromSecret'] is not defined
