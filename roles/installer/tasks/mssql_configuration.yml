@@ -1,0 +1,36 @@
+---
+- name: Validate Microsoft SQL Server configuration references
+  ansible.builtin.assert:
+    that:
+      - mssql_configuration_secret | default('', true) | length > 0
+      - mssql_odbc_driver_image is match('^.+@sha256:[0-9a-fA-F]{64}$')
+    fail_msg: Microsoft SQL Server requires a connection Secret and digest-pinned ODBC driver image
+
+- name: Read Microsoft SQL Server connection Secret
+  k8s_info:
+    kind: Secret
+    namespace: '{{ ansible_operator_meta.namespace }}'
+    name: '{{ mssql_configuration_secret }}'
+  register: mssql_config
+  no_log: "{{ no_log }}"
+
+- name: Validate Microsoft SQL Server connection Secret
+  ansible.builtin.assert:
+    that:
+      - mssql_config.resources | length == 1
+      - mssql_config.resources[0].data is defined
+      - mssql_config.resources[0].data[item] is defined
+      - mssql_config.resources[0].data[item] | b64decode | length > 0
+    fail_msg: Microsoft SQL Server connection Secret is missing a required field
+  loop: [host, port, database, username, password]
+  no_log: "{{ no_log }}"
+
+- name: Set Microsoft SQL Server connection facts
+  ansible.builtin.set_fact:
+    awx_mssql_host: "{{ mssql_config.resources[0].data.host | b64decode }}"
+    awx_mssql_port: "{{ mssql_config.resources[0].data.port | b64decode }}"
+    awx_mssql_database: "{{ mssql_config.resources[0].data.database | b64decode }}"
+    awx_mssql_user: "{{ mssql_config.resources[0].data.username | b64decode }}"
+    awx_mssql_pass: "{{ mssql_config.resources[0].data.password | b64decode }}"
+    managed_database: false
+  no_log: "{{ no_log }}"
