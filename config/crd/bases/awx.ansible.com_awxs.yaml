@@ -79,6 +79,10 @@ spec:
               postgres_configuration_secret:
                 description: Secret where the database configuration can be found
                 type: string
+              mssql_configuration_secret:
+                description: Secret where the Microsoft SQL Server configuration can be found
+                type: string
+                default: ''
               database_engine:
                 description: Database engine used by AWX
                 type: string
@@ -2068,6 +2072,9 @@ spec:
                 type: string
               postgresConfigurationSecret:
                 description: Postgres Configuration secret name of the deployed instance
+                type: string
+              mssqlConfigurationSecret:
+                description: Microsoft SQL Server configuration secret name of the deployed instance
                 type: string
               broadcastWebsocketSecret:
                 description: Broadcast websocket secret name of the deployed instance

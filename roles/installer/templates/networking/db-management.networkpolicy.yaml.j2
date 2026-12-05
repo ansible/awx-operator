@@ -45,5 +45,5 @@ spec:
     # restriction since the database host is user-configured.
     - ports:
         - protocol: TCP
-          port: {{ awx_postgres_port | default('5432') }}
+          port: {{ awx_mssql_port if database_engine == 'mssql' else awx_postgres_port | default('5432') }}
 {% endif %}

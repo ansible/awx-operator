@@ -6,8 +6,16 @@
         _secret_key: '{{ secret_key_secret | length | ternary(secret_key_secret, ansible_operator_meta.name + "-secret-key") }}'
         # yamllint disable-line rule:line-length
         _broadcast_websocket_secret: '{{ broadcast_websocket_secret | length | ternary(broadcast_websocket_secret, ansible_operator_meta.name + "-broadcast-websocket") }}'  # noqa 204
-        # yamllint disable-line rule:line-length
-        _postgres_configuration: '{{ postgres_configuration_secret | length | ternary(postgres_configuration_secret, ansible_operator_meta.name + "-postgres-configuration") }}'  # noqa 204
+
+    - name: Define PostgreSQL configuration secret name
+      set_fact:
+        _database_configuration: '{{ postgres_configuration_secret | length | ternary(postgres_configuration_secret, ansible_operator_meta.name + "-postgres-configuration") }}'  # noqa 204
+      when: database_engine == 'postgresql'
+
+    - name: Define Microsoft SQL Server configuration secret name
+      set_fact:
+        _database_configuration: '{{ mssql_configuration_secret }}'
+      when: database_engine == 'mssql'
 
     - name: Remove ownerReferences reference
       k8s:
@@ -21,7 +29,7 @@
       loop:
         - '{{ _admin_password }}'
         - '{{ _secret_key }}'
-        - '{{ _postgres_configuration }}'
+        - '{{ _database_configuration }}'
         - '{{ _broadcast_websocket_secret }}'
         - '{{ ansible_operator_meta.name }}-receptor-ca'
         - '{{ ansible_operator_meta.name }}-receptor-work-signing'

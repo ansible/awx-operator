@@ -240,6 +240,9 @@ secret_key_secret: ''
 #
 postgres_configuration_secret: ''
 
+# Secret to lookup that provides the Microsoft SQL Server configuration
+mssql_configuration_secret: ''
+
 # Secret to lookup that provides old database credentials (for migration)
 
 old_postgres_configuration_secret: ''
