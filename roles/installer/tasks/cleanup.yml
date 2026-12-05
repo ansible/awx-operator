@@ -9,7 +9,9 @@
 
     - name: Define PostgreSQL configuration secret name
       set_fact:
-        _database_configuration: '{{ postgres_configuration_secret | length | ternary(postgres_configuration_secret, ansible_operator_meta.name + "-postgres-configuration") }}'  # noqa 204
+        _database_configuration: >-
+          {{ postgres_configuration_secret | length | ternary(postgres_configuration_secret,
+          ansible_operator_meta.name + "-postgres-configuration") }}
       when: database_engine == 'postgresql'
 
     - name: Define Microsoft SQL Server configuration secret name

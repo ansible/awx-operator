@@ -12,7 +12,7 @@
     namespace: '{{ ansible_operator_meta.namespace }}'
     name: '{{ mssql_configuration_secret }}'
   register: mssql_config
-  no_log: true
+  no_log: "{{ no_log }}"
 
 - name: Validate Microsoft SQL Server connection Secret
   ansible.builtin.assert:
@@ -23,7 +23,7 @@
       - mssql_config.resources[0].data[item] | b64decode | length > 0
     fail_msg: Microsoft SQL Server connection Secret is missing a required field
   loop: [host, port, database, username, password]
-  no_log: true
+  no_log: "{{ no_log }}"
 
 - name: Set Microsoft SQL Server connection facts
   ansible.builtin.set_fact:
@@ -33,4 +33,4 @@
     awx_mssql_user: "{{ mssql_config.resources[0].data.username | b64decode }}"
     awx_mssql_pass: "{{ mssql_config.resources[0].data.password | b64decode }}"
     managed_database: false
-  no_log: true
+  no_log: "{{ no_log }}"
