@@ -63,7 +63,16 @@ spec:
           value: "{{ uwsgi_listen_queue_size }}"
 {% endif %}
       serviceAccountName: '{{ ansible_operator_meta.name }}'
-{% if image_pull_secret is defined %}
+{% if database_engine == 'mssql' %}
+{% set pull_secrets = ([image_pull_secret] if image_pull_secret is defined and image_pull_secret else []) + image_pull_secrets %}
+{% set pull_secrets = pull_secrets | select | unique | list %}
+{% if pull_secrets %}
+      imagePullSecrets:
+{% for secret in pull_secrets %}
+        - name: {{ secret }}
+{% endfor %}
+{% endif %}
+{% elif image_pull_secret is defined %}
       imagePullSecrets:
         - name: {{ image_pull_secret }}
 {% elif image_pull_secrets | length > 0 %}
@@ -86,6 +95,9 @@ spec:
       priorityClassName: '{{ control_plane_priority_class }}'
 {% endif %}
       initContainers:
+{% if database_engine == 'mssql' %}
+        {{ lookup('template', 'common/mssql_init.yaml.j2') | indent(width=8) }}
+{% endif %}
 {% if bundle_ca_crt  %}
         - name: init-bundle-ca-trust
           image: '{{ _init_container_image }}'
@@ -203,6 +215,9 @@ spec:
             timeoutSeconds: {{ web_readiness_timeout }}
 {% endif %}
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
 {% if public_base_url is defined %}
             - name: redirect-page
               mountPath: '/var/lib/awx/venv/awx/lib/python3.12/site-packages/awx/ui/build/index.html'
@@ -282,6 +297,10 @@ spec:
             {{ web_extra_volume_mounts | indent(width=12, first=True) }}
 {% endif %}
           env:
+{% if database_engine == 'mssql' %}
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
             - name: AWX_COMPONENT
               value: "web"
             - name: SUPERVISOR_CONFIG_PATH
@@ -318,6 +337,9 @@ spec:
 {% endif %}
           imagePullPolicy: '{{ image_pull_policy }}'
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
             - name: "{{ ansible_operator_meta.name }}-application-credentials"
               mountPath: "/etc/tower/conf.d/credentials.py"
               subPath: credentials.py
@@ -347,6 +369,10 @@ spec:
             {{ rsyslog_extra_volume_mounts | indent(width=12, first=True) }}
 {% endif %}
           env:
+{% if database_engine == 'mssql' %}
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
             - name: SUPERVISOR_CONFIG_PATH
               value: "/etc/supervisord_rsyslog.conf"
 {% if development_mode | bool %}
@@ -394,6 +420,10 @@ spec:
         {{ security_context_settings | to_nice_yaml | indent(8) }}
 {% endif %}
       volumes:
+{% if database_engine == 'mssql' %}
+        - name: mssql-odbc
+          emptyDir: {}
+{% endif %}
 {% if public_base_url is defined %}
         - name: redirect-page
           configMap:

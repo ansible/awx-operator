@@ -14,8 +14,12 @@ spec:
         {{ lookup("template", "../common/templates/labels/version.yaml.j2") | indent(width=8) | trim }}
         app.kubernetes.io/component: db-management
     spec:
-{% if bundle_ca_crt %}
+{% if bundle_ca_crt or database_engine == 'mssql' %}
       initContainers:
+{% if database_engine == 'mssql' %}
+        {{ lookup('template', 'common/mssql_init.yaml.j2') | indent(width=8) }}
+{% endif %}
+{% if bundle_ca_crt %}
         - name: init-bundle-ca-trust
           image: '{{ _init_container_image }}'
           imagePullPolicy: '{{ image_pull_policy }}'
@@ -34,6 +38,7 @@ spec:
               subPath: bundle-ca.crt
               readOnly: true
 {% endif %}
+{% endif %}
       containers:
         - name: "migration-job"
           image: '{{ _image }}'
@@ -42,7 +47,15 @@ spec:
             - awx-manage
             - migrate
             - --noinput
+{% if database_engine == 'mssql' %}
+          env:
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
             - name: {{ ansible_operator_meta.name }}-application-credentials
               mountPath: "/etc/tower/conf.d/credentials.py"
               subPath: credentials.py
@@ -65,7 +78,16 @@ spec:
               mountPath: "/awx_devel"
 {% endif %}
       serviceAccountName: '{{ ansible_operator_meta.name }}'
-{% if image_pull_secret is defined %}
+{% if database_engine == 'mssql' %}
+{% set pull_secrets = ([image_pull_secret] if image_pull_secret is defined and image_pull_secret else []) + image_pull_secrets %}
+{% set pull_secrets = pull_secrets | select | unique | list %}
+{% if pull_secrets %}
+      imagePullSecrets:
+{% for secret in pull_secrets %}
+        - name: {{ secret }}
+{% endfor %}
+{% endif %}
+{% elif image_pull_secret is defined %}
       imagePullSecrets:
         - name: {{ image_pull_secret }}
 {% elif image_pull_secrets | length > 0 %}
@@ -103,6 +125,10 @@ spec:
         {{ affinity | to_nice_yaml | indent(width=8) }}
 {% endif %}
       volumes:
+{% if database_engine == 'mssql' %}
+        - name: mssql-odbc
+          emptyDir: {}
+{% endif %}
         - name: "{{ ansible_operator_meta.name }}-application-credentials"
           secret:
             secretName: "{{ ansible_operator_meta.name }}-app-credentials"
