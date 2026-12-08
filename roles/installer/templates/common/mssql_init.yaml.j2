@@ -1,0 +1,11 @@
+- name: init-mssql-odbc
+  image: '{{ mssql_odbc_driver_image }}'
+  imagePullPolicy: '{{ image_pull_policy }}'
+  resources: {{ init_container_resource_requirements }}
+  command:
+    - /bin/sh
+    - -c
+    - cp -R --no-preserve=ownership,timestamps /opt/microsoft/msodbcsql18/. /mnt/mssql-odbc/
+  volumeMounts:
+    - name: mssql-odbc
+      mountPath: /mnt/mssql-odbc
