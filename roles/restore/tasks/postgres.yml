@@ -13,7 +13,7 @@
           - "{{ postgres_label_selector }}"
       register: postgres_pod
       until:
-        - "postgres_pod['resources'] | length"
+        - "postgres_pod['resources'] | length > 0"
         - "postgres_pod['resources'][0]['status']['phase'] == 'Running'"
         - "postgres_pod['resources'][0]['status']['containerStatuses'][0]['ready'] == true"
       delay: 5
@@ -42,7 +42,7 @@
   loop:
     - "{{ deployment_name }}-task"
     - "{{ deployment_name }}-web"
-  when: this_deployment['resources'] | length
+  when: this_deployment['resources'] | length > 0
 
 - name: Set resolvable_db_host
   set_fact:

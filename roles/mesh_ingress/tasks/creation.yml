@@ -48,7 +48,7 @@
   set_fact:
     _custom_control_plane_ee_image: "{{ awx_spec.control_plane_ee_image }}"
   when:
-  - awx_spec.control_plane_ee_image | default([]) | length
+  - awx_spec.control_plane_ee_image | default([]) | length > 0
 
 - name: Set Control Plane EE image URL
   set_fact:

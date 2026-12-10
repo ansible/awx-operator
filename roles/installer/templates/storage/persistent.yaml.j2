@@ -15,4 +15,4 @@ spec:
 {% if projects_storage_class is defined %}
   storageClassName: {{ projects_storage_class }}
 {% endif %}
-{% endif %}
+{% else %}{{ "" }}{% endif %}

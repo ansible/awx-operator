@@ -62,12 +62,12 @@
     namespace: '{{ ansible_operator_meta.namespace }}'
     name: '{{ ee_pull_credentials_secret }}'
   register: _custom_execution_environments_pull_credentials
-  when: ee_pull_credentials_secret | length
+  when: ee_pull_credentials_secret | length > 0
 
 - name: Set execution environment pull credential secret
   set_fact:
     _execution_environments_pull_credentials: >-
-      {{ _custom_execution_environments_pull_credentials["resources"] | default([]) | length
+      {{ (_custom_execution_environments_pull_credentials["resources"] | default([]) | length > 0)
       | ternary(_custom_execution_environments_pull_credentials, []) }}
   no_log: "{{ no_log }}"
 
@@ -80,7 +80,7 @@
       bash -c "awx-manage register_default_execution_environments"
   register: ree
   changed_when: "'changed: True' in ree.stdout"
-  when: not _execution_environments_pull_credentials['resources'] | default([]) | length
+  when: not _execution_environments_pull_credentials['resources'] | default([]) | length > 0
 
 - block:
     - name: Store default execution environment pull credentials
@@ -106,7 +106,7 @@
       register: ree
       changed_when: "'changed: True' in ree.stdout"
       no_log: "{{ no_log }}"
-  when: _execution_environments_pull_credentials['resources'] | default([]) | length
+  when: _execution_environments_pull_credentials['resources'] | default([]) | length > 0
 
 - name: Create preload data if necessary.  # noqa 305
   k8s_exec:

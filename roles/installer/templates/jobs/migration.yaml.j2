@@ -55,7 +55,7 @@ spec:
               mountPath: "/etc/tower/settings.py"
               subPath: settings.py
               readOnly: true
-            {{ lookup("template", "common/volume_mounts/extra_settings_files.yaml.j2")  | indent(width=12) | trim }}
+            {{ lookup("template", "common/volume_mounts/extra_settings_files.yaml.j2") | default("", true)  | indent(width=12) | trim }}
 {% if bundle_ca_crt %}
             - name: "ca-trust-extracted"
               mountPath: "/etc/pki/ca-trust/extracted"
@@ -125,7 +125,7 @@ spec:
             items:
               - key: settings
                 path: settings.py
-        {{ lookup("template", "common/volumes/extra_settings_files.yaml.j2")  | indent(width=8) | trim }}
+        {{ lookup("template", "common/volumes/extra_settings_files.yaml.j2") | default("", true)  | indent(width=8) | trim }}
 {% if bundle_ca_crt %}
         - name: "ca-trust-extracted"
           emptyDir: {}

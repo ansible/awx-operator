@@ -26,7 +26,7 @@
       ansible.builtin.set_fact:
         previous_version: "{{ existing_cr.resources[0].status.version }}"
       when:
-        - existing_cr.resources | length
+        - existing_cr.resources | length > 0
         - existing_cr.resources[0].status is defined
         - existing_cr.resources[0].status.version is defined
 

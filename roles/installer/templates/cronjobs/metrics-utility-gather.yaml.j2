@@ -69,7 +69,7 @@ spec:
               mountPath: /etc/tower/settings.py
               subPath: settings.py
               readOnly: true
-            {{ lookup("template", "common/volume_mounts/extra_settings_files.yaml.j2")  | indent(width=12) | trim }}
+            {{ lookup("template", "common/volume_mounts/extra_settings_files.yaml.j2") | default("", true)  | indent(width=12) | trim }}
           volumes:
 {% if _metrics_utility_ship_target == "directory" %}
           - name: {{ ansible_operator_meta.name }}-metrics-utility
@@ -95,5 +95,5 @@ spec:
               items:
                 - key: settings
                   path: settings.py
-          {{ lookup("template", "common/volumes/extra_settings_files.yaml.j2")  | indent(width=10) | trim }}
+          {{ lookup("template", "common/volumes/extra_settings_files.yaml.j2") | default("", true)  | indent(width=10) | trim }}
           restartPolicy: OnFailure

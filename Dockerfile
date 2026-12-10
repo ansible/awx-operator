@@ -1,8 +1,4 @@
-# SPIKE (AAP-105446): temporarily pointed at a locally-built base image with
-# ansible-core 2.20.12 (upstream operator-framework/ansible-operator-plugins#254,
-# not yet merged/released) to scope compatibility changes needed for the
-# ansible-core 2.18->2.20 jump (fixes CVE-2026-105929). Do not merge.
-FROM quay.io/chadams/ansible-operator:core2.20.12-spike
+FROM quay.io/operator-framework/ansible-operator:v1.42.3
 
 USER root
 RUN microdnf update -y && \

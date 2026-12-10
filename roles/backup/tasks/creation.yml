@@ -28,7 +28,7 @@
          | dict2items | selectattr('key', 'in', additional_labels)
       }}
   when:
-  - additional_labels | length
+  - additional_labels | length > 0
   - this_backup['resources'][0]['metadata']['labels']
 
 - block:

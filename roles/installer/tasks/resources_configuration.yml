@@ -28,7 +28,7 @@
   set_fact:
     _custom_control_plane_ee_image: "{{ control_plane_ee_image }}"
   when:
-    - control_plane_ee_image | default([]) | length
+    - control_plane_ee_image | default([]) | length > 0
 
 - name: Set Control Plane EE image URL
   set_fact:
@@ -44,7 +44,7 @@
 
 - name: Migrate Receptor CA Secret
   when:
-    - receptor_ca['resources'] | default([]) | length
+    - receptor_ca['resources'] | default([]) | length > 0
     - receptor_ca['resources'][0]['type'] != "kubernetes.io/tls"
   block:
     - name: Delete old Receptor CA Secret
@@ -148,7 +148,7 @@
       loop:
         - "{{ _receptor_ca_key_file.path }}"
         - "{{ _receptor_ca_crt_file.path }}"
-  when: not receptor_ca['resources'] | default([]) | length
+  when: not receptor_ca['resources'] | default([]) | length > 0
 
 - name: Check for Receptor work signing Secret
   k8s_info:
@@ -207,7 +207,7 @@
       loop:
         - "{{ _receptor_work_signing_private_key_file.path }}"
         - "{{ _receptor_work_signing_public_key_file.path }}"
-  when: not receptor_work_signing['resources'] | default([]) | length
+  when: not receptor_work_signing['resources'] | default([]) | length > 0
 
 - name: Apply Resources
   k8s:
@@ -241,7 +241,7 @@
   set_fact:
     _custom_image: "{{ image }}:{{ image_version }}"
   when:
-    - image | default([]) | length
+    - image | default([]) | length > 0
     - image_version is defined and image_version != ''
 
 - name: Set AWX app image URL
@@ -256,7 +256,7 @@
   set_fact:
     _custom_redis_image: "{{ redis_image }}:{{ redis_image_version }}"
   when:
-    - redis_image | default([]) | length
+    - redis_image | default([]) | length > 0
     - redis_image_version is defined and redis_image_version != ''
 
 - name: Set Redis image URL
@@ -285,8 +285,8 @@
           - status.phase=Running
       register: _new_pod
       until:
-        - _new_pod['resources'] | length
-        - _new_pod['resources'] | rejectattr('metadata.deletionTimestamp', 'defined') | list | length
+        - _new_pod['resources'] | length > 0
+        - _new_pod['resources'] | rejectattr('metadata.deletionTimestamp', 'defined') | list | length > 0
       retries: 60
       delay: 5
 

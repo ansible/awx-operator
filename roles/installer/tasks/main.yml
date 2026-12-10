@@ -54,7 +54,7 @@
 
 - name: Check for existing deployment for previous version
   include_tasks: check_existing.yml
-  when: gating_version | length
+  when: gating_version | length > 0
 
 - name: Start installation if auto_upgrade is true
   include_tasks: install.yml

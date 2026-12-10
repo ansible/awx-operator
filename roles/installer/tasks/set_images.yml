@@ -26,7 +26,7 @@
   set_fact:
     _custom_init_projects_container_image: "{{ init_projects_container_image }}"
   when:
-    - init_projects_container_image | default([]) | length
+    - init_projects_container_image | default([]) | length > 0
 
 - name: Set Init projects image URL
   set_fact:
