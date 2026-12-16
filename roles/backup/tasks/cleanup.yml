@@ -4,6 +4,6 @@
   k8s:
     name: "{{ ansible_operator_meta.name }}-db-management"
     kind: Pod
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     state: absent
     force: true

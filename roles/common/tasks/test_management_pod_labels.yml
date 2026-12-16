@@ -9,6 +9,8 @@
     that:
       - common_backup_management_pod.metadata.name == ansible_operator_meta.name ~ '-db-management'
       - common_restore_management_pod.metadata.name == ansible_operator_meta.name ~ '-db-management'
+      - common_backup_management_pod.metadata.namespace == ansible_operator_meta.namespace
+      - common_restore_management_pod.metadata.namespace == ansible_operator_meta.namespace
       - common_backup_management_pod.metadata.labels['app.kubernetes.io/part-of'] == deployment_name
       - common_restore_management_pod.metadata.labels['app.kubernetes.io/part-of'] == deployment_name
       - common_backup_management_pod.metadata.labels['app.kubernetes.io/component'] == 'db-management'
@@ -21,4 +23,6 @@
       - common_restore_management_pod.metadata.labels['test.example/retained'] == 'retained'
     fail_msg: >-
       Backup and restore management pods must use the target AWX name for
-      app.kubernetes.io/part-of while retaining their common and custom labels.
+      app.kubernetes.io/part-of while retaining their common and custom labels,
+      and must always be rendered into ansible_operator_meta.namespace
+      regardless of the deprecated backup_pvc_namespace value.

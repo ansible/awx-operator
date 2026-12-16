@@ -109,7 +109,7 @@
 
 - name: Restore Postgres database
   kubernetes.core.k8s_exec:
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     pod: "{{ ansible_operator_meta.name }}-db-management"
     container: "{{ ansible_operator_meta.name }}-db-management"
     command: |
