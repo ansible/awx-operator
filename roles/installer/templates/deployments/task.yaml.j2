@@ -54,7 +54,16 @@ spec:
 {% endif %}
     spec:
       serviceAccountName: '{{ ansible_operator_meta.name }}'
-{% if image_pull_secret is defined %}
+{% if database_engine == 'mssql' %}
+{% set pull_secrets = ([image_pull_secret] if image_pull_secret is defined and image_pull_secret else []) + image_pull_secrets %}
+{% set pull_secrets = pull_secrets | select | unique | list %}
+{% if pull_secrets %}
+      imagePullSecrets:
+{% for secret in pull_secrets %}
+        - name: {{ secret }}
+{% endfor %}
+{% endif %}
+{% elif image_pull_secret is defined %}
       imagePullSecrets:
         - name: {{ image_pull_secret }}
 {% elif image_pull_secrets | length > 0 %}
@@ -77,6 +86,9 @@ spec:
       priorityClassName: '{{ control_plane_priority_class }}'
 {% endif %}
       initContainers:
+{% if database_engine == 'mssql' %}
+        {{ lookup('template', 'common/mssql_init.yaml.j2') | indent(width=8) }}
+{% endif %}
 {% if bundle_ca_crt  %}
         - name: init-bundle-ca-trust
           image: '{{ _init_container_image }}'
@@ -104,7 +116,15 @@ spec:
             - /bin/sh
             - -c
             - wait-for-migrations
+{% if database_engine == 'mssql' %}
+          env:
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
             - name: {{ ansible_operator_meta.name }}-application-credentials
               mountPath: "/etc/tower/conf.d/credentials.py"
               subPath: credentials.py
@@ -270,6 +290,9 @@ spec:
             timeoutSeconds: {{ task_readiness_timeout }}
 {% endif %}
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
 {% if bundle_ca_crt %}
             - name: "ca-trust-extracted"
               mountPath: "/etc/pki/ca-trust/extracted"
@@ -329,6 +352,10 @@ spec:
                 - /var/lib/pre-stop/scripts/termination-master
 {% endif %}
           env:
+{% if database_engine == 'mssql' %}
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
             - name: AWX_COMPONENT
               value: "task"
             - name: SUPERVISOR_CONFIG_PATH
@@ -436,6 +463,9 @@ spec:
           imagePullPolicy: '{{ image_pull_policy }}'
           resources: {{ rsyslog_resource_requirements }}
           volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
             - name: "{{ ansible_operator_meta.name }}-application-credentials"
               mountPath: "/etc/tower/conf.d/credentials.py"
               subPath: credentials.py
@@ -477,6 +507,10 @@ spec:
                 - /var/lib/pre-stop/scripts/termination-waiter
 {% endif %}
           env:
+{% if database_engine == 'mssql' %}
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
             - name: SUPERVISOR_CONFIG_PATH
               value: "/etc/supervisord_rsyslog.conf"
 {% if development_mode | bool %}
@@ -531,6 +565,10 @@ spec:
       terminationGracePeriodSeconds: {{ termination_grace_period_seconds }}
 {% endif %}
       volumes:
+{% if database_engine == 'mssql' %}
+        - name: mssql-odbc
+          emptyDir: {}
+{% endif %}
 {% if bundle_ca_crt %}
         - name: "ca-trust-extracted"
           emptyDir: {}

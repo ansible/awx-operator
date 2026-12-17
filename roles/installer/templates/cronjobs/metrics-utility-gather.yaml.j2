@@ -20,7 +20,16 @@ spec:
             {{ lookup("template", "../common/templates/labels/common.yaml.j2")  | indent(width=12) | trim }}
             {{ lookup("template", "../common/templates/labels/version.yaml.j2") | indent(width=12) | trim }}
         spec:
-{% if image_pull_secret is defined %}
+{% if database_engine == 'mssql' %}
+{% set pull_secrets = ([image_pull_secret] if image_pull_secret is defined and image_pull_secret else []) + image_pull_secrets %}
+{% set pull_secrets = pull_secrets | select | unique | list %}
+{% if pull_secrets %}
+          imagePullSecrets:
+{% for secret in pull_secrets %}
+            - name: {{ secret }}
+{% endfor %}
+{% endif %}
+{% elif image_pull_secret is defined %}
           imagePullSecrets:
             - name: {{ image_pull_secret }}
 {% elif image_pull_secrets | length > 0 %}
@@ -28,6 +37,10 @@ spec:
 {% for secret in image_pull_secrets %}
             - name: {{ secret }}
 {% endfor %}
+{% endif %}
+{% if database_engine == 'mssql' %}
+          initContainers:
+            {{ lookup('template', 'common/mssql_init.yaml.j2') | indent(width=12) }}
 {% endif %}
           containers:
           - name: {{ ansible_operator_meta.name }}-{{ cronjob_name }}
@@ -42,6 +55,10 @@ spec:
               - -c
               - metrics-utility gather_automation_controller_billing_data --ship --until=10m
             env:
+{% if database_engine == 'mssql' %}
+            - name: ODBCSYSINI
+              value: /opt/microsoft/msodbcsql18/etc
+{% endif %}
             - name: METRICS_UTILITY_SHIP_TARGET
               value: "{{ _metrics_utility_ship_target }}"
             envFrom:
@@ -52,6 +69,9 @@ spec:
                 name: {{ metrics_utility_secret }}
 {% endif %}
             volumeMounts:
+{% if database_engine == 'mssql' %}
+            {{ lookup('template', 'common/mssql_mount.yaml.j2') | indent(width=12) }}
+{% endif %}
 {% if _metrics_utility_ship_target == "directory" %}
             - name: {{ ansible_operator_meta.name }}-metrics-utility
               mountPath: /metrics-utility
@@ -71,6 +91,10 @@ spec:
               readOnly: true
             {{ lookup("template", "common/volume_mounts/extra_settings_files.yaml.j2")  | indent(width=12) | trim }}
           volumes:
+{% if database_engine == 'mssql' %}
+          - name: mssql-odbc
+            emptyDir: {}
+{% endif %}
 {% if _metrics_utility_ship_target == "directory" %}
           - name: {{ ansible_operator_meta.name }}-metrics-utility
             persistentVolumeClaim:
