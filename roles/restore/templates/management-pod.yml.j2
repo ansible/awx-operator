@@ -9,7 +9,7 @@ apiVersion: v1
 kind: Pod
 metadata:
   name: {{ ansible_operator_meta.name }}-db-management
-  namespace: "{{ backup_pvc_namespace }}"
+  namespace: "{{ ansible_operator_meta.namespace }}"
   labels:
     {{ db_management_labels | to_nice_yaml(indent=2) | indent(width=4) | trim }}
 spec:

@@ -39,20 +39,6 @@ spec:
       ports:
         - protocol: TCP
           port: {{ awx_postgres_port | default('5432') }}
-{% if backup_pvc_namespace | default(ansible_operator_meta.namespace) != ansible_operator_meta.namespace %}
-    # Allow connections from backup/restore management pods running in a
-    # different namespace (backup_pvc_namespace).
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: '{{ backup_pvc_namespace }}'
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/managed-by: '{{ deployment_type }}-operator'
-      ports:
-        - protocol: TCP
-          port: {{ awx_postgres_port | default('5432') }}
-{% endif %}
   egress:
     # Allow DNS resolution (port 53 for vanilla k8s / Kind, port 5353 for
     # OpenShift DNS).

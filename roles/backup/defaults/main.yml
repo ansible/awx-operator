@@ -6,7 +6,6 @@ api_version: '{{ deployment_type }}.ansible.com/v1beta1'
 
 # Specify a pre-created PVC (name) to backup to
 backup_pvc: ''
-backup_pvc_namespace: "{{ ansible_operator_meta.namespace }}"
 
 # If true (default), automatically create the backup PVC if it does not exist
 create_backup_pvc: true

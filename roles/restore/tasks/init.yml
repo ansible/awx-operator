@@ -7,7 +7,7 @@
         api_version: "{{ backup_api_version }}"
         kind: "{{ backup_kind }}"
         name: "{{ backup_name }}"
-        namespace: "{{ backup_pvc_namespace }}"
+        namespace: "{{ ansible_operator_meta.namespace }}"
       register: this_backup
 
     - name: Surface error to user
@@ -41,7 +41,7 @@
   k8s_info:
     name: "{{ backup_pvc }}"
     kind: PersistentVolumeClaim
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
   register: provided_pvc
   when:
     - backup_pvc != ''
@@ -66,7 +66,7 @@
   k8s:
     name: "{{ ansible_operator_meta.name }}-db-management"
     kind: Pod
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     state: absent
     force: true
     wait: true
@@ -96,7 +96,7 @@
 
 - name: Check to make sure backup directory exists on PVC
   k8s_exec:
-    namespace: "{{ backup_pvc_namespace }}"
+    namespace: "{{ ansible_operator_meta.namespace }}"
     pod: "{{ ansible_operator_meta.name }}-db-management"
     container: "{{ ansible_operator_meta.name }}-db-management"
     command: >-

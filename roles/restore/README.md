@@ -43,7 +43,7 @@ spec:
 
 Note that the `deployment_name` above is the name of the AWX deployment you intend to create and restore to.
 
-The namespace specified is the namespace the resulting AWX deployment will be in.  The namespace you specified must be pre-created.
+The namespace specified is the namespace the resulting AWX deployment will be in.  The namespace you specified must be pre-created. This must be the same namespace the AWXBackup object and its backup PVC were created in; the restore always reads the backup from its own namespace.
 
 ```
 kubectl create ns my-namespace

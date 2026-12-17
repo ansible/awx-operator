@@ -7,6 +7,33 @@
     namespace: "{{ ansible_operator_meta.namespace }}"
   register: this_backup
 
+# backup_pvc_namespace is deprecated and ignored everywhere else, so clean_backup_on_delete
+# can only ever clean up data in this CR's own namespace. If this AWXBackup was created
+# before that change with backup_pvc_namespace pointing elsewhere, say so instead of
+# silently no-opping (and creating an unrelated, unowned PVC in this namespace in the
+# process) while leaving the real backup data untouched wherever it actually lives.
+- name: Warn that cross-namespace backup data cannot be cleaned up automatically
+  operator_sdk.util.k8s_event:
+    state: present
+    name: "{{ ansible_operator_meta.name }}.backup-cross-namespace-cleanup"
+    namespace: "{{ ansible_operator_meta.namespace }}"
+    reason: BackupCleanupSkipped
+    message: >-
+      backup_pvc_namespace is deprecated and ignored, so clean_backup_on_delete
+      can only remove backup data in {{ ansible_operator_meta.namespace }}. This
+      AWXBackup set backup_pvc_namespace to '{{ backup_pvc_namespace }}'; if
+      backup data is stored there, delete it manually.
+    type: Warning
+    involvedObject:
+      apiVersion: "{{ api_version }}"
+      kind: "{{ kind }}"
+      name: "{{ ansible_operator_meta.name }}"
+      namespace: "{{ ansible_operator_meta.namespace }}"
+  when:
+    - clean_backup_on_delete
+    - backup_pvc_namespace is defined
+    - backup_pvc_namespace != ansible_operator_meta.namespace
+
 - block:
     - include_tasks: init.yml
 
@@ -18,3 +45,4 @@
   when:
     - clean_backup_on_delete
     - backup_dir | length > 0
+    - backup_pvc_namespace is not defined or backup_pvc_namespace == ansible_operator_meta.namespace

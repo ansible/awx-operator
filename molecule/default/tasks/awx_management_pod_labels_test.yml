@@ -9,7 +9,9 @@
       namespace: molecule
     deployment_type: awx
     deployment_name: label-test-awx
-    backup_pvc_namespace: molecule
+    # Deprecated and ignored; set to a different namespace here to prove the
+    # management pod is still rendered into ansible_operator_meta.namespace.
+    backup_pvc_namespace: should-be-ignored
     backup_pvc: label-test-pvc
     _postgres_image: postgres:15
     image_pull_policy: IfNotPresent
