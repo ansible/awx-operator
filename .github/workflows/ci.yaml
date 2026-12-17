@@ -39,6 +39,7 @@ jobs:
           PY_COLORS: '1'
           ANSIBLE_FORCE_COLOR: '1'
           STORE_DEBUG_OUTPUT: true
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo rm -f $(which kustomize)
           make kustomize
