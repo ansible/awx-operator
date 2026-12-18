@@ -26,6 +26,6 @@
           stringData:
             operator: awx
       when:
-        - (_rh_ops_secret is not defined) or not (_rh_ops_secret['resources'] | length)
+        - (_rh_ops_secret is not defined) or not (_rh_ops_secret['resources'] | length > 0)
   roles:
     - installer
