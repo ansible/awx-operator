@@ -15,5 +15,5 @@
     that:
       - postgres_skip_data | bool
     fail_msg: "postgres_skip_data needs to be set to true when the database dump does not exist"
-  when: _tower_db.rc | bool
+  when: _tower_db.rc != 0
 ...

@@ -9,7 +9,7 @@
         kind: PersistentVolumeClaim
         namespace: "{{ ansible_operator_meta.namespace }}"
       when:
-        - _metrics_utility_pvc_claim | length
+        - _metrics_utility_pvc_claim | length > 0
 
     - name: Create PVC for metrics-utility
       kubernetes.core.k8s:

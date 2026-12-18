@@ -6,7 +6,7 @@
   k8s:
     apply: true
     definition: "{{ lookup('template', 'configmaps/postgres_extra_settings.yaml.j2') }}"
-  when: postgres_extra_settings | length
+  when: postgres_extra_settings | length > 0
 
 # It is possible that N-2 postgres pods may still be present in the namespace from previous upgrades.
 # So we have to take that into account and preferentially set the most recent one.
@@ -32,14 +32,14 @@
         sorted_old_postgres_pods: "{{ filtered_old_postgres_pods |
           sort(attribute='metadata.name') |
           reverse | list }}"
-      when: filtered_old_postgres_pods | length
+      when: filtered_old_postgres_pods | length > 0
 
 
     - name: Set info for previous postgres pod
       set_fact:
         old_postgres_pod: "{{ sorted_old_postgres_pods | first }}"
-      when: filtered_old_postgres_pods | length
-  when: _running_pods.resources | length
+      when: filtered_old_postgres_pods | length > 0
+  when: _running_pods.resources | length > 0
 
 - name: Look up details for this deployment
   k8s_info:
@@ -99,7 +99,7 @@
   when:
     - managed_database
     - (_previous_upgraded_pg_version | default(false)) | ternary(_previous_upgraded_pg_version | int < supported_pg_version, true)
-    - old_postgres_pod | length  # If empty, then old pg pod has been removed and we can assume the upgrade is complete
+    - old_postgres_pod | length > 0  # If empty, then old pg pod has been removed and we can assume the upgrade is complete
 
 - block:
     - name: Create Database if no database is specified
@@ -166,7 +166,7 @@
       - status.phase=Running
   register: postgres_pod
   until:
-    - "postgres_pod['resources'] | length"
+    - "postgres_pod['resources'] | length > 0"
     - "postgres_pod['resources'][0]['status']['phase'] == 'Running'"
     - "postgres_pod['resources'][0]['status']['containerStatuses'][0]['ready'] == true"
   delay: 5
@@ -185,5 +185,5 @@
   import_tasks: migrate_data.yml
   when:
     - old_pg_config['resources'] is defined
-    - old_pg_config['resources'] | length
+    - old_pg_config['resources'] | length > 0
     - this_awx['resources'][0]['status']['migratedFromSecret'] is not defined

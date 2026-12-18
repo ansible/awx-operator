@@ -5,7 +5,7 @@
     namespace: '{{ ansible_operator_meta.namespace }}'
     name: '{{ postgres_configuration_secret }}'
   register: _custom_pg_config_resources
-  when: postgres_configuration_secret | length
+  when: postgres_configuration_secret | length > 0
   no_log: "{{ no_log }}"
 
 - name: Check for default PostgreSQL configuration
@@ -22,7 +22,7 @@
     namespace: '{{ ansible_operator_meta.namespace }}'
     name: '{{ old_postgres_configuration_secret }}'
   register: _custom_old_pg_config_resources
-  when: old_postgres_configuration_secret | length
+  when: old_postgres_configuration_secret | length > 0
   no_log: "{{ no_log }}"
 
 - name: Check for default old PostgreSQL configuration
@@ -36,7 +36,7 @@
 - name: Set old PostgreSQL configuration
   set_fact:
     # yamllint disable-line rule:line-length
-    old_pg_config: '{{ _custom_old_pg_config_resources["resources"] | default([]) | length | ternary(_custom_old_pg_config_resources, _default_old_pg_config_resources) }}'  # noqa 204
+    old_pg_config: '{{ (_custom_old_pg_config_resources["resources"] | default([]) | length > 0) | ternary(_custom_old_pg_config_resources, _default_old_pg_config_resources) }}'  # noqa 204
 
 - name: Set proper database name when migrating from old deployment
   set_fact:
@@ -44,7 +44,7 @@
     database_username: "{{ old_pg_config['resources'][0]['data']['username'] | b64decode }}"
   when:
     - old_pg_config['resources'] is defined
-    - old_pg_config['resources'] | length
+    - old_pg_config['resources'] | length > 0
   no_log: "{{ no_log }}"
 
 - name: Set default postgres image
@@ -55,20 +55,20 @@
   fail:
     msg: "PostgreSQL configuration {{ postgres_configuration_secret }} not found in namespace {{ ansible_operator_meta.namespace }}"
   when:
-    - postgres_configuration_secret | length
+    - postgres_configuration_secret | length > 0
     - _custom_pg_config_resources is defined
     - _custom_pg_config_resources['resources'] | length == 0
 
 - name: Set PostgreSQL configuration
   set_fact:
-    _pg_config: '{{ _custom_pg_config_resources["resources"] | default([]) | length | ternary(_custom_pg_config_resources, _default_pg_config_resources) }}'
+    _pg_config: '{{ (_custom_pg_config_resources["resources"] | default([]) | length > 0) | ternary(_custom_pg_config_resources, _default_pg_config_resources) }}'
   no_log: "{{ no_log }}"
 
 - name: Set user provided postgres image
   set_fact:
     _custom_postgres_image: "{{ postgres_image }}:{{ postgres_image_version }}"
   when:
-    - postgres_image | default([]) | length
+    - postgres_image | default([]) | length > 0
     - postgres_image_version is defined and postgres_image_version != ''
 
 - name: Set Postgres image URL
@@ -92,11 +92,11 @@
         name: '{{ ansible_operator_meta.name }}-postgres-configuration'
       register: _generated_pg_config_resources
       no_log: "{{ no_log }}"
-  when: not _pg_config['resources'] | default([]) | length
+  when: not _pg_config['resources'] | default([]) | length > 0
 
 - name: Set PostgreSQL Configuration
   set_fact:
-    pg_config: '{{ _generated_pg_config_resources["resources"] | default([]) | length | ternary(_generated_pg_config_resources, _pg_config) }}'
+    pg_config: '{{ (_generated_pg_config_resources["resources"] | default([]) | length > 0) | ternary(_generated_pg_config_resources, _pg_config) }}'
   no_log: "{{ no_log }}"
 
 - name: Set actual postgres configuration secret used

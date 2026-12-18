@@ -19,4 +19,4 @@
     replicas: 0
     wait: yes
   loop: "{{ _deployments.resources | map(attribute='metadata.name') | list }}"
-  when: _deployments.resources | length
+  when: _deployments.resources | length > 0

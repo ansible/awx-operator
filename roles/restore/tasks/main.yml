@@ -26,10 +26,11 @@
     additional_labels_items: >-
       {{ this_restore['resources'][0]['metadata']['labels']
          | dict2items | selectattr('key', 'in', additional_labels)
+         | list
       }}
   when:
-  - additional_labels | length
-  - this_restore['resources'][0]['metadata']['labels']
+  - additional_labels | length > 0
+  - this_restore['resources'][0]['metadata']['labels'] | default({}, true) | length > 0
 
 - block:
   - include_tasks: init.yml

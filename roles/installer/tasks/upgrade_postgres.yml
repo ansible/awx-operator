@@ -55,7 +55,7 @@
       - status.phase=Running
   register: postgres_pod
   until:
-    - "postgres_pod['resources'] | length"
+    - "postgres_pod['resources'] | length > 0"
     - "postgres_pod['resources'][0]['status']['phase'] == 'Running'"
     - "postgres_pod['resources'][0]['status']['containerStatuses'][0]['ready'] == true"
   delay: 5

@@ -6,7 +6,7 @@
     name: '{{ broadcast_websocket_secret }}'
   register: _custom_broadcast_websocket
   no_log: "{{ no_log }}"
-  when: broadcast_websocket_secret | length
+  when: broadcast_websocket_secret | length > 0
 
 - name: Check for default broadcast websocket secret configuration
   k8s_info:
@@ -19,7 +19,7 @@
 - name: Set broadcast websocket secret
   set_fact:
     # yamllint disable-line rule:line-length
-    _broadcast_websocket_secret: '{{ _custom_broadcast_websocket["resources"] | default([]) | length | ternary(_custom_broadcast_websocket, _default_broadcast_websocket) }}'  # noqa 204
+    _broadcast_websocket_secret: '{{ (_custom_broadcast_websocket["resources"] | default([]) | length > 0) | ternary(_custom_broadcast_websocket, _default_broadcast_websocket) }}'  # noqa 204
   no_log: "{{ no_log }}"
 
 - block:
@@ -40,12 +40,12 @@
       register: _generated_broadcast_websocket
       no_log: "{{ no_log }}"
 
-  when: not _broadcast_websocket_secret['resources'] | default([]) | length
+  when: not _broadcast_websocket_secret['resources'] | default([]) | length > 0
 
 - name: Set broadcast websocket secret
   set_fact:
     # yamllint disable-line rule:line-length
-    __broadcast_websocket_secret: '{{ _generated_broadcast_websocket["resources"] | default([]) | length | ternary(_generated_broadcast_websocket, _broadcast_websocket_secret)  }}'  # noqa 204
+    __broadcast_websocket_secret: '{{ (_generated_broadcast_websocket["resources"] | default([]) | length > 0) | ternary(_generated_broadcast_websocket, _broadcast_websocket_secret)  }}'  # noqa 204
   no_log: "{{ no_log }}"
 
 - name: Store broadcast websocket secret name
