@@ -266,7 +266,7 @@
 - name: Apply deployment resources
   k8s:
     apply: yes
-    definition: "{{ lookup('template', 'deployments/{{ item }}.yaml.j2') }}"
+    definition: "{{ lookup('template', 'deployments/' + item + '.yaml.j2') }}"
   loop:
     - web
     - task

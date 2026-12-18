@@ -89,7 +89,7 @@
 - name: Create other resources
   k8s:
     apply: yes
-    definition: "{{ lookup('template', '{{ item }}.yml.j2') }}"
+    definition: "{{ lookup('template', item + '.yml.j2') }}"
     wait: yes
     wait_timeout: "120"
   loop:
