@@ -38,7 +38,7 @@
            | dict2items | selectattr('key', 'in', additional_labels)
            | list
         }}
-    when: this_awx['resources'][0]['metadata']['labels']
+    when: this_awx['resources'][0]['metadata']['labels'] | default({}, true) | length > 0
   when: additional_labels | length > 0
 
 - name: Include secret key configuration tasks
