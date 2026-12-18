@@ -1,4 +1,4 @@
-FROM quay.io/operator-framework/ansible-operator:v1.42.3
+FROM quay.io/chadams/ansible-operator:core2.20.12-spike
 
 USER root
 RUN microdnf update -y && \
