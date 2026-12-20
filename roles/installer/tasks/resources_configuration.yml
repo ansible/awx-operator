@@ -24,16 +24,6 @@
   set_fact:
     awx_web_pod_name: "{{ awx_web_pod['metadata']['name'] | default('') }}"
 
-- name: Set user provided control plane ee image
-  set_fact:
-    _custom_control_plane_ee_image: "{{ control_plane_ee_image }}"
-  when:
-    - control_plane_ee_image | default([]) | length > 0
-
-- name: Set Control Plane EE image URL
-  set_fact:
-    _control_plane_ee_image: "{{ _custom_control_plane_ee_image | default(lookup('env', 'RELATED_IMAGE_CONTROL_PLANE_EE')) | default(_control_plane_ee_image, true) }}"
-
 - name: Check for Receptor CA Secret
   k8s_info:
     kind: Secret
