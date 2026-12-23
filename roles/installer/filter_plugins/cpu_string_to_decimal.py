@@ -20,8 +20,8 @@ class FilterModule(object):
             raise AnsibleFilterError(__ERROR_MSG)
 
         if cpu_string[-1] == 'm':
-            cpu = int(cpu_string[:-1])//1000
+            cpu = int(float(cpu_string[:-1]))//1000
         else:
-         cpu = int(cpu_string)
+         cpu = int(float(cpu_string))
 
         return cpu
