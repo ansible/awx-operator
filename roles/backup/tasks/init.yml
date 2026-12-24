@@ -86,14 +86,6 @@
     definition: "{{ lookup('template', 'management-pod.yml.j2') }}"
     wait: true
 
-- name: Look up details for this deployment
-  k8s_info:
-    api_version: "{{ api_version }}"
-    kind: "AWX"
-    name: "{{ deployment_name }}"
-    namespace: "{{ ansible_operator_meta.namespace }}"
-  register: this_awx
-
 - name: Determine the timestamp for the backup once for all nodes
   set_fact:
     now: '{{ lookup("pipe", "date +%F-%H%M%S") }}'

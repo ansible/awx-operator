@@ -33,6 +33,21 @@
   - this_backup['resources'][0]['metadata']['labels'] | default({}, true) | length > 0
 
 - block:
+  - name: Look up the deployment to back up
+    k8s_info:
+      api_version: "{{ api_version }}"
+      kind: AWX
+      name: "{{ deployment_name }}"
+      namespace: "{{ ansible_operator_meta.namespace }}"
+    register: this_awx
+
+  # The Tech Preview covers fresh Microsoft SQL Server installs only.
+  # The backup workflow creates a PostgreSQL management pod and uses pg_dump.
+  - name: Refuse backup of a Microsoft SQL Server deployment
+    ansible.builtin.fail:
+      msg: Backup with Microsoft SQL Server is not supported in the Tech Preview.
+    when: (this_awx.resources | first | default({})).get('spec', {}).get('database_engine') == 'mssql'
+
   - include_tasks: init.yml
 
   - include_tasks: set_database_config.yml

@@ -33,9 +33,33 @@
   - this_restore['resources'][0]['metadata']['labels'] | default({}, true) | length > 0
 
 - block:
+  - name: Look up the destination deployment
+    k8s_info:
+      api_version: "{{ api_version }}"
+      kind: AWX
+      name: "{{ deployment_name }}"
+      namespace: "{{ ansible_operator_meta.namespace }}"
+    register: restore_destination
+    when: deployment_name | length > 0
+
+  # The Tech Preview covers fresh Microsoft SQL Server installs only.
+  # The restore workflow expects PostgreSQL backup files and connection secrets.
+  - name: Refuse restore into a Microsoft SQL Server deployment
+    ansible.builtin.fail:
+      msg: Restore with Microsoft SQL Server is not supported in the Tech Preview.
+    when: >-
+      spec_overrides.database_engine | default('postgresql') == 'mssql' or
+      (restore_destination.resources | default([]) | first | default({})).get('spec', {}).get('database_engine') == 'mssql'
+
   - include_tasks: init.yml
 
   - include_tasks: import_vars.yml
+
+  # The source engine is available only after reading the saved AWX spec.
+  - name: Refuse restore from a Microsoft SQL Server backup
+    ansible.builtin.fail:
+      msg: Restore with Microsoft SQL Server is not supported in the Tech Preview.
+    when: (spec | default({})).get('database_engine') == 'mssql'
 
   - include_tasks: secrets.yml
 
