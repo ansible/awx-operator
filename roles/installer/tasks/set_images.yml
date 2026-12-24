@@ -1,5 +1,15 @@
 # For disconnected environments, images must be set based on the values of `RELATED_IMAGE_` variables
 ---
+- name: Set user provided control plane ee image
+  set_fact:
+    _custom_control_plane_ee_image: "{{ control_plane_ee_image }}"
+  when:
+    - control_plane_ee_image | default([]) | length > 0
+
+- name: Set Control Plane EE image URL
+  set_fact:
+    _control_plane_ee_image: "{{ _custom_control_plane_ee_image | default(lookup('env', 'RELATED_IMAGE_CONTROL_PLANE_EE')) | default(_control_plane_ee_image, true) }}"
+
 - name: Set default awx init container image
   set_fact:
     _default_init_container_image: "{{ _init_container_image }}:{{ _init_container_image_version }}"

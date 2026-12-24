@@ -296,8 +296,8 @@ ee_images:
 
 _control_plane_ee_image: "quay.io/ansible/awx-ee:{{ _image_version }}"
 
-_init_container_image: "{{ _control_plane_ee_image.split(':')[0] }}"
-_init_container_image_version: "{{ _control_plane_ee_image.split(':')[1] }}"
+_init_container_image: "{{ _control_plane_ee_image.rsplit(':', 1)[0] }}"
+_init_container_image_version: "{{ _control_plane_ee_image.rsplit(':', 1)[1] }}"
 
 _init_projects_container_image: quay.io/centos/centos:stream9
 
