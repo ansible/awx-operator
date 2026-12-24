@@ -31,6 +31,7 @@ spec:
 {% if external_hostname is defined %}
       host: {{ external_hostname }}
 {% endif %}
+{% else %}{{ "" }}
 {% endif %}
 
 {% if ingress_type|lower == "ingressroutetcp" %}
@@ -58,6 +59,7 @@ spec:
 {% endif %}
   tls:
     passthrough: true
+{% else %}{{ "" }}
 {% endif %}
 
 {% if ingress_type|lower == "route" %}
@@ -86,4 +88,5 @@ spec:
     name: {{ ansible_operator_meta.name }}
     weight: 100
   wildcardPolicy: None
+{% else %}{{ "" }}
 {% endif %}
